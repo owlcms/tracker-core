@@ -1,5 +1,10 @@
 Release Notes
 
+## Version 2.1
+- 2.1.0: New rank display utilities (`formatRankDisplay`, `getEffectiveEligibilityStatus`, `resolveRankLabels`, `buildCategoryLookup`) show ranks the way OWLCMS does. An athlete who finishes below the category's qualifying total gets DNQ (or the localized equivalent), a finished bomb-out gets DNF, and a doping or disciplinary disqualification gets DSQ. Out-of-competition athletes keep the "extra/invited" label. Under IMWA rules the qualifying total does not remove the rank.
+- 2.1.0: The V2 parser keeps the athlete's `eligibleForIndividualRanking` and `individualEligibilityStatus` and the category `qualifyingTotal`. Session athletes keep their numeric ranks (`rawTotalRank`, `rawSnatchRank`, ...) alongside the formatted values sent by OWLCMS.
+- 2.1.0: New ISO date helpers (`parseIsoDate`, `isoYear`, `formatIsoDate`, `formatIsoTime`, `compareIsoDateTimes`). OWLCMS 68 and later send dates as ISO strings. The V2 parser converts the date arrays of OWLCMS 67 and earlier recordings to ISO, so plugins only receive ISO dates. A birth date given only as a year (`"2007"`) now yields its `yearOfBirth`.
+
 ## Version 2.0
 - 2.0.1: Protocol documentation for OWLCMS 69.1 score-based medals. No code change from 2.0.0; the minimum protocol version stays 69.0.0.
   - Documented the `showKgLeader` and `showKgDelta` display options.

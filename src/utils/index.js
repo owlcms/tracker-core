@@ -73,3 +73,18 @@ export {
 
 // Protocol recording (learning mode) and replay
 export { readRecording, redactTextFrame, redactDatabase, binaryFrameType } from './protocol-recording.js';
+
+// Rank display and eligibility resolution
+export {
+	DEFAULT_RANK_LABELS,
+	resolveRankLabels,
+	buildCategoryLookup,
+	isAthleteDone,
+	isImwaCompetition,
+	getEffectiveEligibilityStatus,
+	isRankFinishedWithZero,
+	formatRankDisplay
+} from './rank-display.js';
+
+// ISO date helpers
+export { isoYear, parseIsoDate, formatIsoDate, formatIsoTime, compareIsoDateTimes } from './iso-date.js';

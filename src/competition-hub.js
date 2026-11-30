@@ -13,7 +13,8 @@
 import { EventEmitter } from 'events';
 import path from 'path';
 import { logLearningModeStatus } from './utils/learning-mode.js';
-import { extractV2Year, parseV2Database } from './protocol/parser-v2.js';
+import { parseV2Database } from './protocol/parser-v2.js';
+import { isoYear } from './utils/iso-date.js';
 import { logger } from './utils/logger.js';
 import { extractTimers, computeDisplayMode, extractDecisionState } from './utils/timer-decision-helpers.js';
 import {
@@ -2459,7 +2460,19 @@ export class CompetitionHub extends EventEmitter {
       let flat;
       let usedDisplayInfo = false;
       if (entry.athlete && typeof entry.athlete === 'object') {
-        flat = { ...entry.athlete };
+        const rawAthlete = entry.athlete;
+        const participations = Array.isArray(rawAthlete.participations) ? rawAthlete.participations : [];
+        const mainParticipation = participations.find(p => rawAthlete.categoryCode && p?.categoryCode === rawAthlete.categoryCode) || participations[0] || null;
+        flat = {
+          ...rawAthlete,
+          rawSnatchRank: mainParticipation?.snatchRank ?? rawAthlete.snatchRank ?? null,
+          rawCleanJerkRank: mainParticipation?.cleanJerkRank ?? rawAthlete.cleanJerkRank ?? null,
+          rawTotalRank: mainParticipation?.totalRank ?? rawAthlete.totalRank ?? null,
+          rawMedalRank: mainParticipation?.categoryScoreRank ?? mainParticipation?.totalRank ?? rawAthlete.totalRank ?? null,
+          rawBestAthleteRank: mainParticipation?.bestAthleteRank ?? rawAthlete.sinclairRank ?? null,
+          rawTotal: rawAthlete.total,
+          rawBestSnatch: rawAthlete.bestSnatch
+        };
         if (entry.displayInfo && typeof entry.displayInfo === 'object') {
           // displayInfo values override athlete DTO values
           Object.assign(flat, entry.displayInfo);
@@ -2490,7 +2503,7 @@ export class CompetitionHub extends EventEmitter {
 
       // Fallback: Compute yearOfBirth from fullBirthDate if OWLCMS didn't provide it
       if (!flat.yearOfBirth && flat.fullBirthDate) {
-        const year = extractV2Year(flat.fullBirthDate);
+        const year = isoYear(flat.fullBirthDate);
         if (year) {
           flat.yearOfBirth = year;
         }

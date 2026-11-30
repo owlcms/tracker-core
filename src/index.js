@@ -41,3 +41,11 @@ export const EVENT_TYPES = {
 // Re-export utilities for convenience
 export { getHeaderLogoUrl, getFlagUrl, getLogoUrl, getPictureUrl } from './utils/asset-resolver.js';
 export { formatCategoryDisplay, sortRecordsList, sortRecordsByFederation } from './utils/records-display.js';
+export {
+	DEFAULT_RANK_LABELS,
+	resolveRankLabels,
+	buildCategoryLookup,
+	getEffectiveEligibilityStatus,
+	formatRankDisplay
+} from './utils/rank-display.js';
+export { isoYear, parseIsoDate, formatIsoDate, formatIsoTime, compareIsoDateTimes } from './utils/iso-date.js';

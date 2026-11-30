@@ -10,6 +10,7 @@
  */
 
 import { logger } from '../utils/logger.js';
+import { formatIsoDate, isoYear, legacyDateToIso } from '../utils/iso-date.js';
 
 /**
  * Parse V2 format database from OWLCMS
@@ -61,11 +62,24 @@ export function parseV2Database(params) {
   // Parse platforms/FOPs
   const fops = extractV2FOPs(db.platforms || []);
   
+  // OWLCMS 68+ (Jackson 3) sends ISO dates. OWLCMS 67 and earlier (Jackson 2) sent
+  // [y, m, d, h, min] arrays; these are converted here so that recordings from those
+  // versions still replay, and everything past this parser sees only ISO strings.
+
   // Parse sessions
-  const sessions = db.sessions || [];
+  const sessions = (db.sessions || []).map(session => ({
+    ...session,
+    weighInTime: legacyDateToIso(session.weighInTime),
+    competitionTime: legacyDateToIso(session.competitionTime)
+  }));
   
   // Parse records (new in V2 - competition records)
-  const records = db.records || [];
+  const records = (db.records || []).map(record => (
+    Array.isArray(record.recordDate) ? { ...record, recordDate: legacyDateToIso(record.recordDate) } : record
+  ));
+
+  const competitionDate = legacyDateToIso(db.competition?.competitionDate);
+  const competitionEndDate = legacyDateToIso(db.competition?.competitionEndDate);
   
   // Parse technical officials (new in V2 - referees, jury, etc.)
   const technicalOfficials = db.technicalOfficials || [];
@@ -94,13 +108,15 @@ export function parseV2Database(params) {
       city: db.competition?.competitionCity || '',
       competitionCity: db.competition?.competitionCity || '',
       competitionSite: db.competition?.competitionSite || '',
-      date: formatV2Date(db.competition?.competitionDate),
+      date: formatIsoDate(competitionDate) || new Date().toISOString().split('T')[0],
       localizedCompetitionDate: db.competition?.localizedCompetitionDate || '',
       organizer: db.competition?.competitionOrganizer || '',
       competitionOrganizer: db.competition?.competitionOrganizer || '',
       federation: db.competition?.federation || '',
       scoringSystem: db.competition?.scoringSystem || '',
-      ...db.competition
+      ...db.competition,
+      competitionDate,
+      competitionEndDate
     },
     config: db.config || {},
     initialized: true,
@@ -264,6 +280,7 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
   
   // Use precomputed key from OWLCMS (V2 format includes this)
   const athleteKey = athlete.key;
+  const fullBirthDate = legacyDateToIso(athlete.fullBirthDate);
   
   return {
     // ===== RAW V2 DATA (from OWLCMS export) =====
@@ -281,8 +298,8 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     gender: athlete.gender,
     bodyWeight: athlete.bodyWeight,
     presumedBodyWeight: athlete.presumedBodyWeight,
-    yearOfBirth: extractV2Year(athlete.fullBirthDate),
-    fullBirthDate: athlete.fullBirthDate,
+    yearOfBirth: isoYear(fullBirthDate),
+    fullBirthDate,
     
     // Team - raw V2 field (numeric ID)
     team: athlete.team, // Keep original numeric ID
@@ -295,6 +312,8 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     federationCodes: athlete.federationCodes,
     entryTotal: athlete.entryTotal,
     qualifyingTotal: athlete.qualifyingTotal,
+    eligibleForIndividualRanking: athlete.eligibleForIndividualRanking,
+    individualEligibilityStatus: athlete.individualEligibilityStatus ?? null,
     
     // Snatch attempts - raw V2 fields (numeric values, null for empty)
     snatch1Declaration: athlete.snatch1Declaration,
@@ -431,6 +450,7 @@ function extractV2Categories(ageGroups) {
           gender: category.gender,
           minimumWeight: category.minimumWeight,
           maximumWeight: category.maximumWeight,
+          qualifyingTotal: category.qualifyingTotal ?? 0,
           ageGroupCode: ageGroup.code,
           ageGroupName: ageGroup.championshipName || ageGroup.code
         });
@@ -452,42 +472,4 @@ function extractV2FOPs(platforms) {
   }
   
   return platforms.map(platform => platform.name || platform);
-}
-
-/**
- * Extract the year from a V2 date.
- * OWLCMS sends ISO strings ("2007-01-01"); legacy senders used arrays ([2007, 1, 1]).
- * @param {string|Array} dateValue - V2 date
- * @returns {string|null} four-digit year, or null when absent or unparseable
- */
-export function extractV2Year(dateValue) {
-  if (typeof dateValue === 'string') {
-    const match = dateValue.trim().match(/^(\d{4})-/);
-    return match ? match[1] : null;
-  }
-  if (Array.isArray(dateValue) && dateValue.length > 0 && dateValue[0] != null) {
-    return String(dateValue[0]);
-  }
-  return null;
-}
-
-/**
- * Format a V2 date as an ISO date string.
- * Accepts ISO strings (current OWLCMS) and [year, month, day] arrays (legacy).
- * @param {string|Array} dateValue - V2 date
- * @returns {string} ISO date string
- */
-function formatV2Date(dateValue) {
-  if (typeof dateValue === 'string') {
-    const match = dateValue.trim().match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-    if (match) {
-      return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
-    }
-  }
-  if (!Array.isArray(dateValue) || dateValue.length < 3) {
-    return new Date().toISOString().split('T')[0];
-  }
-  
-  const [year, month, day] = dateValue;
-  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
