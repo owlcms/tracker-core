@@ -1,5 +1,8 @@
 Release Notes
 
+## Version 1.18
+- 1.18.0: Expose the authenticated WebSocket connection's remote address via `onAuthenticatedConnection` (for OWLCMS 64–68 default HTTP port 8080 discovery) and accept optional `server_info` messages via `onServerInfo`.
+
 ## Version 1.17
 - 1.17.4: Accept the database cache token (`databaseChecksum`) in a new `database_metadata` WebSocket message sent by OWLCMS just before the `database_zip` binary frame. It is retained per connection and attached to the next database ZIP, so duplicate-checksum suppression and plugin cache keys keep working while the ZIP only contains the exported `competition.json`.
 - 1.17.3: Athlete participations are reordered so `participations[0]` is always the registration category (session protocols were showing ranks from another participation)
