@@ -1,7 +1,7 @@
 /**
  * Shared rank display and eligibility resolution helpers matching OWLCMS ScoreboardRankData.
  * Used by both standard scoreboards and the results book so translated labels
- * (Results.DSQ, Results.DNQ, Results.DNF, Results.Extra/Invited) follow the
+ * (Results.DSQ, Results.DNQ, Results.DNF, Results.Guest, Results.Extra) follow the
  * viewer's requested locale rather than the OWLCMS default database language.
  */
 
@@ -9,7 +9,8 @@ export const DEFAULT_RANK_LABELS = {
 	dsq: 'DSQ',
 	dnq: 'DNQ',
 	dnf: 'DNF',
-	extra: 'ext.'
+	guest: 'Guest',
+	extra: 'NC'
 };
 
 function cleanTranslation(value, fallback) {
@@ -26,17 +27,20 @@ function cleanTranslation(value, fallback) {
 /**
  * Resolve rank status labels from a translation lookup function.
  * @param {(key: string) => string|null|undefined} translateFn
- * @returns {{ dsq: string, dnq: string, dnf: string, extra: string }}
+ * @returns {{ dsq: string, dnq: string, dnf: string, guest: string, extra: string }}
  */
 export function resolveRankLabels(translateFn) {
 	if (typeof translateFn !== 'function') {
 		return { ...DEFAULT_RANK_LABELS };
 	}
+	const legacy = cleanTranslation(translateFn('Results.Extra/Invited'), null);
 	return {
 		dsq: cleanTranslation(translateFn('Results.DSQ'), DEFAULT_RANK_LABELS.dsq),
 		dnq: cleanTranslation(translateFn('Results.DNQ'), DEFAULT_RANK_LABELS.dnq),
 		dnf: cleanTranslation(translateFn('Results.DNF'), DEFAULT_RANK_LABELS.dnf),
-		extra: cleanTranslation(translateFn('Results.Extra/Invited'), DEFAULT_RANK_LABELS.extra)
+		// OWLCMS 69.0 only has the combined Results.Extra/Invited key
+		guest: cleanTranslation(translateFn('Results.Guest'), legacy ?? DEFAULT_RANK_LABELS.guest),
+		extra: cleanTranslation(translateFn('Results.Extra'), legacy ?? DEFAULT_RANK_LABELS.extra)
 	};
 }
 
@@ -195,7 +199,7 @@ function parseNumericRank(rank) {
  * @param {Object|null} params.athlete
  * @param {Object|null} params.category
  * @param {Object|null} params.competition
- * @param {{ dsq?: string, dnq?: string, dnf?: string, extra?: string }} [params.labels]
+ * @param {{ dsq?: string, dnq?: string, dnf?: string, guest?: string, extra?: string }} [params.labels]
  * @param {string} [params.inProgress='-']
  * @param {boolean} [params.preserveNumericPositive=false]
  * @returns {number|string}
@@ -214,6 +218,7 @@ export function formatRankDisplay({
 		dsq: labels?.dsq || DEFAULT_RANK_LABELS.dsq,
 		dnq: labels?.dnq || DEFAULT_RANK_LABELS.dnq,
 		dnf: labels?.dnf || DEFAULT_RANK_LABELS.dnf,
+		guest: labels?.guest || DEFAULT_RANK_LABELS.guest,
 		extra: labels?.extra || DEFAULT_RANK_LABELS.extra
 	};
 
@@ -240,6 +245,9 @@ export function formatRankDisplay({
 	}
 	if (status === 'OOC_QUALIFICATION' && rankingType !== 'snatch' && rankingType !== 'cleanJerk') {
 		return resolvedLabels.dnq;
+	}
+	if (status === 'OOC_INVITED') {
+		return resolvedLabels.guest;
 	}
 	return resolvedLabels.extra;
 }

@@ -10,17 +10,29 @@ const frenchLabels = resolveRankLabels((key) => ({
 	'Results.DSQ': 'DSQ',
 	'Results.DNQ': 'NQ',
 	'Results.DNF': 'DNF',
+	'Results.Guest': 'inv.',
+	'Results.Extra': 'HC',
 	'Results.Extra/Invited': 'inv.'
 }[key] ?? `!${key}`));
 
-assert.deepEqual(frenchLabels, { dsq: 'DSQ', dnq: 'NQ', dnf: 'DNF', extra: 'inv.' });
+assert.deepEqual(frenchLabels, { dsq: 'DSQ', dnq: 'NQ', dnf: 'DNF', guest: 'inv.', extra: 'HC' });
 
 // Missing keys fall back to defaults instead of '!Results.*'
 assert.deepEqual(resolveRankLabels((key) => `!${key}`), {
 	dsq: 'DSQ',
 	dnq: 'DNQ',
 	dnf: 'DNF',
-	extra: 'ext.'
+	guest: 'Guest',
+	extra: 'NC'
+});
+
+// OWLCMS 69.0 translations: Guest and Extra both fall back to Results.Extra/Invited
+assert.deepEqual(resolveRankLabels((key) => ({ 'Results.Extra/Invited': 'inv.' }[key] ?? `!${key}`)), {
+	dsq: 'DSQ',
+	dnq: 'DNQ',
+	dnf: 'DNF',
+	guest: 'inv.',
+	extra: 'inv.'
 });
 
 const categoryWithQt = { code: 'SR_F77', qualifyingTotal: 185 };
@@ -109,6 +121,25 @@ assert.equal(
 	formatRankDisplay({ rank: -1, rankingType: 'total', athlete: invitedAthlete, category: categoryWithQt, competition: {}, labels: frenchLabels }),
 	'inv.'
 );
+assert.equal(
+	formatRankDisplay({ rank: -1, rankingType: 'total', athlete: invitedAthlete, category: categoryWithQt, competition: {}, labels: { extra: 'HC' } }),
+	'Guest'
+);
+// Legacy boolean without status is an invited guest
+assert.equal(
+	formatRankDisplay({ rank: -1, rankingType: 'total', athlete: { sessionName: 'A', eligibleForIndividualRanking: false }, category: categoryWithQt, competition: {}, labels: frenchLabels }),
+	'inv.'
+);
+assert.equal(
+	formatRankDisplay({ rank: -1, rankingType: 'total', athlete: { sessionName: 'A', eligibleForIndividualRanking: false, individualEligibilityStatus: 'OOC_ADMINISTRATIVE' }, category: categoryWithQt, competition: {}, labels: frenchLabels }),
+	'HC'
+);
+for (const status of ['OOC_DID_NOT_MAKE_WEIGHT', 'OOC_OUT_OF_AGE_RANGE', 'OOC_OTHER']) {
+	assert.equal(
+		formatRankDisplay({ rank: -1, rankingType: 'snatch', athlete: { sessionName: 'A', eligibleForIndividualRanking: false, individualEligibilityStatus: status }, category: categoryWithQt, competition: {}, labels: frenchLabels }),
+		'HC'
+	);
+}
 
 // parseV2Database preserves eligibility status and category qualifyingTotal
 const parsed = parseV2Database({
