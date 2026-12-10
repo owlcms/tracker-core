@@ -1,5 +1,5 @@
 <!-- markdownlint-disable -->
-# 📋 Context for GitHub Copilot: @owlcms/tracker-core Package
+# 📋 Agent Guidance: @owlcms/tracker-core Package
 
 You are helping build **tracker-core**, a shared NPM package for Olympic weightlifting competition tracking.
 
@@ -7,14 +7,14 @@ You are helping build **tracker-core**, a shared NPM package for Olympic weightl
 
 **READ THESE FIRST** when working on this project:
 
-1. **[README.md](../README.md)** - Package overview & API reference
-2. **[docs/migration/CORE_MIGRATION.md](../docs/migration/CORE_MIGRATION.md)** - Migration guide from owlcms-tracker
-3. **[docs/DEVELOPER_USAGE.md](../docs/DEVELOPER_USAGE.md)** - How to use this package
-4. **[docs/API_REFERENCE.md](../docs/API_REFERENCE.md)** - Complete API documentation
+1. **[README.md](README.md)** - Package overview & API reference
+2. **[docs/migration/CORE_MIGRATION.md](docs/migration/CORE_MIGRATION.md)** - Migration guide from owlcms-tracker
+3. **[docs/DEVELOPER_USAGE.md](docs/DEVELOPER_USAGE.md)** - How to use this package
+4. **[docs/API_REFERENCE.md](docs/API_REFERENCE.md)** - Complete API documentation
 
 **⚠️ IMPORTANT:** This is a shared library package. Changes here affect multiple consumers (owlcms-tracker, custom implementations, etc.)
 
-## � Agent Rules
+## 🤖 Agent Rules
 
 **Git Operations:**
 - **DO NOT** run `git` commands (commit, push, add, etc.) without explicit user approval.
@@ -22,53 +22,40 @@ You are helping build **tracker-core**, a shared NPM package for Olympic weightl
 - Always ask for permission before modifying the repository history or remote state.
 - Never add a Copilot `Co-authored-by` trailer to a commit message.
 
-## �🛠️ Development Environment
+## 🛠️ Development Environment
 
-**Operating System:** Windows with bash shell (Git Bash or WSL)
-- When generating terminal commands, use bash syntax
-- File paths use Windows format (`c:\Dev\...`) but commands are bash-style
-- **Use `grep`, not `rg`** - `ripgrep` is not available, use standard `grep` for searching
-- **CRITICAL:** Git Bash has limitations with heredocs - see section below
+**Shell:** bash — Git Bash on Windows, bash/zsh on macOS and Linux.
+Always generate commands in POSIX/bash syntax that run unchanged on every platform.
+
+**Cross-platform rules:**
+- Use forward slashes and paths **relative to the repo root**,
+  never absolute machine paths (`c:\Dev\...`, `/Users/you/...`)
+- Prefer the npm scripts in `package.json` over ad-hoc OS-specific commands
+- Quote glob patterns (`ls "*.js"`), since zsh aborts on unmatched globs while bash does not
+- Python is `python3` on macOS/Linux and often `python` on Windows — prefer Node.js
+  one-liners so the command works everywhere
+- Avoid `sed -i`: GNU requires `sed -i`, BSD/macOS requires `sed -i ''`. Use Node.js instead
+- Avoid heredocs — they behave inconsistently across shells and corrupt files in Git Bash
 
 ------
 
-## 🚨 Git Bash Shell Limitations
+## 🚨 Editing Files From the Terminal
 
-### DO NOT use heredocs with inline code
+Prefer the editor's file tools over shell redirection for any file modification.
 
-**❌ WRONG - This will corrupt files:**
+**❌ Avoid heredocs to write source files** — fragile across shells, and known to
+silently corrupt content under Git Bash:
 ```bash
 cat > file.js << 'EOF'
 const x = 'value';
 EOF
 ```
 
-**❌ WRONG - Python heredocs also fail:**
-```bash
-python - <<'PY'
-import sys
-print("hello")
-PY
-```
+### ✅ Preferred alternatives
 
-**Why it fails:**
-- Git Bash on Windows has issues with heredoc parsing
-- Results in corrupted files with mangled content
-- Particularly dangerous with search-and-replace operations
+**Option 1: Use the agent's file creation and edit tools** (always first choice)
 
-### ✅ CORRECT Alternatives
-
-**Option 1: Create external script file first**
-```bash
-# Create the script file separately
-cat > /tmp/script.py
-# Then paste content manually or use text editor
-
-# Run it
-python /tmp/script.py
-```
-
-**Option 2: Use Node.js for simple replacements**
+**Option 2: Node.js one-liner for simple replacements** (portable everywhere)
 ```bash
 node -e "
 const fs = require('fs');
@@ -78,24 +65,13 @@ fs.writeFileSync('file.js', text);
 "
 ```
 
-**Option 3: Create .cjs script file (for ESM projects)**
+**Option 3: A `.cjs` script file (this project is ESM)**
 ```bash
-# Save script to file first
-cat > fix_script.cjs
-# Add content via editor or create_file tool
-
-# Run it
 node fix_script.cjs
 ```
 
-**Option 4: Use sed for simple replacements**
-```bash
-# Single replacement (be careful with special characters)
-sed -i 's/console\.log(/logger.log(/g' file.js
-```
-
-**REMEMBER:** 
-- Always prefer creating files via the `create_file` tool
+**REMEMBER:**
+- Always prefer creating files with the file tools
 - For complex multi-line scripts, create the file first, then execute
 - Test on a backup copy before modifying important files
 
@@ -122,7 +98,7 @@ sed -i 's/console\.log(/logger.log(/g' file.js
 │   ├── utils/
 │   │   ├── logger.js              # Pluggable logger facade
 │   │   ├── cache-utils.js         # Cache key generation
-│   │   ├── flag-resolver.js       # Flag URL helpers
+│   │   ├── asset-resolver.js      # Flag and picture URL helpers
 │   │   ├── timer-decision-helpers.js
 │   │   ├── attempt-bar-visibility.js
 │   │   └── records-extractor.js
