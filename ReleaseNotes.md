@@ -1,6 +1,8 @@
 Release Notes
 
 ## Version 2.2
+- 2.2.1: Files in a flags, pictures, logos or GAMX archive whose name points outside the target folder (for example `../`) are skipped with a warning instead of being written elsewhere on disk.
+- 2.2.1: Updated `adm-zip` to 0.6.1 and `ws` to 8.23.2 to fix known vulnerabilities: a crafted ZIP archive could make the process allocate gigabytes of memory, and a WebSocket peer could exhaust the server's memory.
 - 2.2.0: Rank labels follow the OWLCMS 69.1 participation statuses. Every disqualification, including the 20 kg rule (`DSQ_20KG`), shows DSQ. A stored `OOC_QUALIFICATION` (a problem known before the competition) shows NC in every column instead of DNQ. The statuses computed from the results are now `DNF_NO_TOTAL` (DNF) and `DNF_INSUFFICIENT_TOTAL` (DNQ, total columns only), and a status label replaces the rank as in OWLCMS.
 - 2.2.0: Whether a total below the qualifying total removes the rank follows the championship's `qualifyingTotalRequiredForRanking` exported by OWLCMS 69.1 (the value in force), required when absent; the competition's IMWA flag is no longer looked at. `getEffectiveEligibilityStatus` and `formatRankDisplay` now take the database (`database`) instead of the competition.
 - 2.2.0: `isMedalist` gives the complete medal rule for a category's championship: the medal policy (which lifts are awarded) and the separate qualifying-total requirement for total and category-score medals, which withholds the medal without changing the rank. `medalRanksForParticipation` gives the medal won by each lift.

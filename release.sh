@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-REVISION="${1:-2.2.0}"
+REVISION="${1:-2.2.1}"
 EXPECTED_BRANCH="${2:-${RELEASE_BRANCH:-master}}"
 set -euo pipefail
 
