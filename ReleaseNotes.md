@@ -1,5 +1,12 @@
 Release Notes
 
+## Version 2.2
+- 2.2.0: Rank labels follow the OWLCMS 69.1 participation statuses. Every disqualification, including the 20 kg rule (`DSQ_20KG`), shows DSQ. A stored `OOC_QUALIFICATION` (a problem known before the competition) shows NC in every column instead of DNQ. The statuses computed from the results are now `DNF_NO_TOTAL` (DNF) and `DNF_INSUFFICIENT_TOTAL` (DNQ, total columns only), and a status label replaces the rank as in OWLCMS.
+- 2.2.0: Whether a total below the qualifying total removes the rank follows the championship's `qualifyingTotalRequiredForRanking` exported by OWLCMS 69.1 (the value in force), required when absent; the competition's IMWA flag is no longer looked at. `getEffectiveEligibilityStatus` and `formatRankDisplay` now take the database (`database`) instead of the competition.
+- 2.2.0: `isMedalist` gives the complete medal rule for a category's championship: the medal policy (which lifts are awarded) and the separate qualifying-total requirement for total and category-score medals, which withholds the medal without changing the rank. `medalRanksForParticipation` gives the medal won by each lift.
+- 2.2.0: The championship medal and team-point policy helpers (`resolveMedalPolicy`, `resolveTeamPointsPolicy`, `medalLiftsForChampionship`, `teamPointLiftsForChampionship`, `buildMedalLiftsResolver`, `getDefaultMedalChampionship`, `policyLifts`) moved from the tracker into tracker-core.
+- 2.2.0: Result documents without interim ranks: `getUnfinishedCategories` lists the categories with an athlete still to finish, as OWLCMS does, and `formatRankDisplay` leaves their category ranks blank when given that list.
+
 ## Version 2.1
 - 2.1.0: New rank display utilities (`formatRankDisplay`, `getEffectiveEligibilityStatus`, `resolveRankLabels`, `buildCategoryLookup`) show ranks the way OWLCMS does. An athlete who finishes below the category's qualifying total gets DNQ (or the localized equivalent), a finished bomb-out gets DNF, and a doping or disciplinary disqualification gets DSQ. Out-of-competition athletes keep the "extra/invited" label. Under IMWA rules the qualifying total does not remove the rank.
 - 2.1.0: The V2 parser keeps the athlete's `eligibleForIndividualRanking` and `individualEligibilityStatus` and the category `qualifyingTotal`. Session athletes keep their numeric ranks (`rawTotalRank`, `rawSnatchRank`, ...) alongside the formatted values sent by OWLCMS.

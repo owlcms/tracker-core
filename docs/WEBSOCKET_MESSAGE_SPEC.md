@@ -767,6 +767,12 @@ cryptographically verified or copied into the normalized database returned by
 Signed/unsigned parsing equivalence is covered by a regression test added in
 **2.0.0-beta02**.
 
+##### Championship Qualifying Total Policies
+
+`championships[].qualifyingTotalRequiredForMedals` and `qualifyingTotalRequiredForRanking` are the values in force
+(OWLCMS 69.1 and later): OWLCMS applies its own rules, such as IMWA, before exporting them, so consumers use them as
+they are. An absent value means `true`.
+
 ##### Athlete Object
 
 ```json

@@ -80,11 +80,30 @@ export {
 	resolveRankLabels,
 	buildCategoryLookup,
 	isAthleteDone,
-	isImwaCompetition,
 	getEffectiveEligibilityStatus,
+	isQualifyingTotalRequiredForRanking,
+	isMedalist,
+	medalRanksForParticipation,
+	getStatusLabel,
+	getUnfinishedCategories,
+	isCategoryFinished,
 	isRankFinishedWithZero,
 	formatRankDisplay
 } from './rank-display.js';
+
+// Championship medal and team-point policies
+export {
+	ALL_THREE,
+	TOTAL_ONLY,
+	LIFTS_ONLY,
+	getDefaultMedalChampionship,
+	resolveMedalPolicy,
+	resolveTeamPointsPolicy,
+	policyLifts,
+	medalLiftsForChampionship,
+	teamPointLiftsForChampionship,
+	buildMedalLiftsResolver
+} from './medal-policy.js';
 
 // ISO date helpers
 export { isoYear, parseIsoDate, formatIsoDate, formatIsoTime, compareIsoDateTimes } from './iso-date.js';

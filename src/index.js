@@ -46,6 +46,11 @@ export {
 	resolveRankLabels,
 	buildCategoryLookup,
 	getEffectiveEligibilityStatus,
+	isMedalist,
+	medalRanksForParticipation,
+	getStatusLabel,
+	getUnfinishedCategories,
+	isCategoryFinished,
 	formatRankDisplay
 } from './utils/rank-display.js';
 export { isoYear, parseIsoDate, formatIsoDate, formatIsoTime, compareIsoDateTimes } from './utils/iso-date.js';

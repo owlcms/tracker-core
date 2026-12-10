@@ -1275,6 +1275,75 @@ unregisterCache(myCache);
 
 ---
 
+### Rank Display Helpers
+
+Show ranks and participation statuses the way OWLCMS does, with labels in the viewer's language.
+
+```javascript
+import {
+  resolveRankLabels,
+  buildCategoryLookup,
+  formatRankDisplay,
+  getEffectiveEligibilityStatus,
+  getUnfinishedCategories
+} from '@owlcms/tracker-core/utils';
+
+const db = competitionHub.getDatabaseState();
+const labels = resolveRankLabels((key) => competitionHub.translate(key, lang));
+const category = buildCategoryLookup(db.ageGroups).get(participation.categoryCode);
+
+// Results documents without interim ranks (OWLCMS noInterimScoresInResults switch): blank category ranks until the
+// category is finished
+const unfinishedCategories = noInterimRanks ? getUnfinishedCategories(db) : null;
+
+const totalRank = formatRankDisplay({
+  rank: participation.totalRank,
+  rankingType: 'total',          // 'snatch' | 'cleanJerk' | 'total' | 'medal' | 'custom' | 'bestLifter'
+  athlete,
+  category,
+  database: db,                  // finds the category's championship setting
+  unfinishedCategories,
+  labels,
+  inProgress: ''
+});
+```
+
+| Function | Returns | Purpose |
+|---|---|---|
+| `getEffectiveEligibilityStatus(athlete, category, database)` | `string` | `ELIGIBLE`, the stored `OOC_*` / `DSQ_*` status, or the computed `DNF_NO_TOTAL` / `DNF_INSUFFICIENT_TOTAL` |
+| `isQualifyingTotalRequiredForRanking(category, database)` | `boolean` | The championship's exported `qualifyingTotalRequiredForRanking` (the value in force); required when absent |
+| `isMedalist({ rank, rankingType, athlete, category, database })` | `boolean` | Whether a podium rank wins a medal in the category's championship. The championship's medal policy decides which lifts are awarded (the category score is the total medal). For `total` and `medal`, `qualifyingTotalRequiredForMedals` (required when absent) can withhold the medal without changing the rank. |
+| `medalRanksForParticipation(athlete, participation, category, database)` | `{ snatch, cleanJerk, total }` | The medal (1–3) won by each lift of a participation, `null` when none is awarded |
+| `getStatusLabel(status, labels)` | `string` | Guest, NC, DSQ, DNF or DNQ label for a status; empty for `ELIGIBLE` |
+| `isAthleteDone(athlete)` | `boolean` | Whether the athlete has finished lifting, as OWLCMS `Athlete.isDone(null)` |
+| `isRankFinishedWithZero(athlete, rankingType)` | `boolean` | Whether a rank of 0 is a finished bomb-out (DNF) rather than an athlete still lifting |
+| `formatRankDisplay(params)` | `string \| number` | Status label or rank, as in OWLCMS result documents and scoreboards |
+| `getUnfinishedCategories(database)` | `Set<string>` | Display names of the categories with an athlete still to finish |
+| `isCategoryFinished(category, unfinishedCategories)` | `boolean` | Whether a category is finished; categories are compared by display name, as in OWLCMS |
+
+`getUnfinishedCategories` is only as current as the database it receives: produce documents after asking OWLCMS for a
+fresh database (`competitionHub.refreshResources(['database'])`).
+
+---
+
+### Championship Medal Policy Helpers
+
+Which lifts a championship awards medals and team points for, as OWLCMS `MedalPolicy.effective()` and
+`TeamPointsPolicy.effective()`. A championship without medal settings uses the competition template, then the
+competition's legacy `snatchCJTotalMedals` flag.
+
+| Function | Returns | Purpose |
+|---|---|---|
+| `resolveMedalPolicy(championship, fallback?)` | `string` | `ALL_THREE`, `TOTAL_ONLY` or `LIFTS_ONLY` |
+| `resolveTeamPointsPolicy(championship, fallback?)` | `string` | Team-point policy; `TOTAL_ONLY` when only total medals are awarded |
+| `medalLiftsForChampionship(championship, fallback?)` | `{ snatch, cleanJerk, total }` | Lifts awarded medals |
+| `teamPointLiftsForChampionship(championship, fallback?)` | `{ snatch, cleanJerk, total }` | Lifts awarded team points |
+| `getDefaultMedalChampionship(database)` | `Object` | Fallback for championships without medal settings |
+| `buildMedalLiftsResolver(database)` | `(name) => { snatch, cleanJerk, total }` | Medal lifts by championship name, unknown names use the fallback |
+| `policyLifts(policy)` | `{ snatch, cleanJerk, total }` | Lifts covered by a policy value |
+
+---
+
 ### Timer & Decision Helpers
 
 ```javascript
