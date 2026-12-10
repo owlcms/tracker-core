@@ -30,6 +30,20 @@ function resolveLocalDir(subdir, hub) {
 	return path.join(base, subdir);
 }
 
+/**
+ * Resolve a ZIP entry name inside dir.
+ * @returns {string|null} the target path, or null when the name (`..` segments, absolute path) would land outside dir
+ */
+function resolveEntryPath(dir, entryName) {
+	const root = path.resolve(dir);
+	const target = path.resolve(root, entryName);
+	if (!target.startsWith(root + path.sep)) {
+		logger.warn(`[Binary] Skipping ZIP entry outside ${dir}: ${entryName}`);
+		return null;
+	}
+	return target;
+}
+
 function resetDirectory(dir) {
  	if (fs.existsSync(dir)) {
  		try {
@@ -259,8 +273,11 @@ async function handleFlagsMessage(zipBuffer, hub) {
 			if (!entry.isDirectory) {
 				const isMappingsEntry = entry.entryName.startsWith('mappings/');
 				const targetPath = isMappingsEntry
-					? path.join(mappingsDir, entry.entryName.slice('mappings/'.length))
-					: path.join(flagsDir, entry.entryName);
+					? resolveEntryPath(mappingsDir, entry.entryName.slice('mappings/'.length))
+					: resolveEntryPath(flagsDir, entry.entryName);
+				if (!targetPath) {
+					return;
+				}
 				const parentDir = path.dirname(targetPath);
 
 				// Create parent directory if needed
@@ -341,7 +358,10 @@ async function handlePicturesMessage(zipBuffer, hub) {
 		// Extract all files from ZIP
 		zip.getEntries().forEach((entry) => {
 			if (!entry.isDirectory) {
-				const targetPath = path.join(picturesDir, entry.entryName);
+				const targetPath = resolveEntryPath(picturesDir, entry.entryName);
+				if (!targetPath) {
+					return;
+				}
 				const parentDir = path.dirname(targetPath);
 
 				// Create parent directory if needed
@@ -399,7 +419,10 @@ async function handleLogosMessage(zipBuffer, hub) {
 		const logoFileNames = [];
 		zip.getEntries().forEach((entry) => {
 			if (!entry.isDirectory) {
-				const targetPath = path.join(logosDir, entry.entryName);
+				const targetPath = resolveEntryPath(logosDir, entry.entryName);
+				if (!targetPath) {
+					return;
+				}
 				const parentDir = path.dirname(targetPath);
 
 				// Create parent directory if needed
@@ -468,7 +491,10 @@ async function handleGamxMessage(zipBuffer, hub) {
 		const gamxFileNames = [];
 		zip.getEntries().forEach((entry) => {
 			if (!entry.isDirectory) {
-				const targetPath = path.join(gamxDir, entry.entryName);
+				const targetPath = resolveEntryPath(gamxDir, entry.entryName);
+				if (!targetPath) {
+					return;
+				}
 				const parentDir = path.dirname(targetPath);
 
 				// Create parent directory if needed
