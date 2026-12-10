@@ -213,6 +213,16 @@ assert.deepEqual(
 	'the withheld total medal keeps the lift medals'
 );
 
+// Without a qualifying total (0, absent or blank), neither the ranking nor the medal requirement applies
+for (const qualifyingTotal of [0, undefined, null, '', '-']) {
+	const noQt = { code: 'SR_F77', qualifyingTotal };
+	assert.equal(getEffectiveEligibilityStatus(belowQt, noQt, policyDatabase(true, true)), 'ELIGIBLE',
+		`no ranking check when the qualifying total is ${JSON.stringify(qualifyingTotal)}`);
+	assert.equal(isMedalist({ ...medal, category: noQt, database: policyDatabase(true, true) }), true,
+		`no medal check when the qualifying total is ${JSON.stringify(qualifyingTotal)}`);
+	assert.equal(isMedalist({ ...medal, rankingType: 'medal', category: noQt, database: policyDatabase(true, true) }), true);
+}
+
 // Unfinished categories, as OWLCMS allUnfinishedCategories (compared by display name)
 const lifts = (cj3) => ({ snatch1ActualLift: 80, cleanJerk1ActualLift: 100, cleanJerk3ActualLift: cj3 });
 const unfinishedDatabase = {
