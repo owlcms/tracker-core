@@ -8,7 +8,9 @@ import {
 	createDecisionBlockState,
 	updateDecisionBlockState,
 	snapshotDecisionBlock,
-	formatDecisionBlockVerdict
+	formatDecisionBlockVerdict,
+	resolveReviewLabelKey,
+	buildDecisionBlockLabels
 } from '../src/utils/decision-block-state.js';
 
 console.log('✓ Testing scoreboard decision block state...\n');
@@ -32,6 +34,7 @@ const ds = (sequence, refs, jury = [], extra = {}) => ({
 	review: 'none',
 	panelReview: false,
 	juryReview: false,
+	summonBreak: false,
 	reviewVoteOpen: false,
 	reviewVoteCalled: false,
 	panelProcedure: false,
@@ -377,6 +380,19 @@ const ds = (sequence, refs, jury = [], extra = {}) => ({
 	assert.equal(emittedTimers.length, 1);
 	assert.equal(emittedTimers[0].decisionBlock.state, 'ready', 'timer StartTime emits cleared decisionBlock');
 	assert.equal(hub.fopUpdates.A.decisionBlock.state, 'ready');
+}
+
+// 8. JURY.Summon: the break started by summoning the referees is the jury discussion with the referees (OWLCMS ReviewLabels)
+{
+	const summon = ds(80, ['white', 'white', 'white'], [], { review: 'deliberation', summonBreak: true });
+	assert.equal(resolveReviewLabelKey(summon, 'START_DELIBERATION'), 'PublicMsg.JuryRefereeDiscussion');
+	assert.equal(resolveReviewLabelKey({ ...summon, panelProcedure: true }, 'START_DELIBERATION'),
+		'PublicMsg.JuryRefereeDiscussion', 'also with the seven-person panel');
+	assert.equal(resolveReviewLabelKey({ ...summon, summonBreak: false }, 'START_DELIBERATION'), 'PublicMsg.JuryDeliberation',
+		'Deliberation pressed during the summon ends it');
+	assert.equal(resolveReviewLabelKey({ ...summon, summonBreak: false, review: 'challenge' }, 'CHALLENGE'), 'PublicMsg.CHALLENGE');
+	assert.equal(buildDecisionBlockLabels({ 'PublicMsg.JuryRefereeDiscussion': 'Jury - Referee Discussion' })[
+		'PublicMsg.JuryRefereeDiscussion'], 'Jury - Referee Discussion', 'the scoreboards get the translation');
 }
 
 console.log('✓ Scoreboard decision block state tests passed\n');

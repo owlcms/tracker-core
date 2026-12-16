@@ -13,6 +13,7 @@ export const DECISION_BLOCK_LABEL_KEYS = [
 	'PublicMsg.JuryDeliberation',
 	'PublicMsg.AdjudicationPanelReview',
 	'PublicMsg.JuryReview',
+	'PublicMsg.JuryRefereeDiscussion',
 	'PublicMsg.CHALLENGE',
 	'PublicMsg.AdjudicationPanelVote',
 	'PublicMsg.JuryVote',
@@ -111,6 +112,8 @@ export function resolveReviewLabelKey(decisionState, deliberationType) {
 			: 'PublicMsg.JuryVote';
 	}
 	if (isChallenge) return 'PublicMsg.CHALLENGE';
+	// JURY.Summon (OWLCMS 69.1.1): the jury break started by summoning the referees; no vote is called during it
+	if (decisionState?.summonBreak === true) return 'PublicMsg.JuryRefereeDiscussion';
 	if (decisionState?.panelReview === true) return 'PublicMsg.AdjudicationPanelReview';
 	if (decisionState?.juryReview === true) return 'PublicMsg.JuryReview';
 	return 'PublicMsg.JuryDeliberation';
