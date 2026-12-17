@@ -1,6 +1,7 @@
 Release Notes
 
 ## Version 2.2
+- 2.2.2: The jury break started by summoning the referees is labeled as a referee discussion (`PublicMsg.JuryRefereeDiscussion`) on decision displays.
 - 2.2.1: Files in a flags, pictures, logos or GAMX archive whose name points outside the target folder (for example `../`) are skipped with a warning instead of being written elsewhere on disk.
 - 2.2.1: Updated `adm-zip` to 0.6.1 and `ws` to 8.23.2 to fix known vulnerabilities: a crafted ZIP archive could make the process allocate gigabytes of memory, and a WebSocket peer could exhaust the server's memory.
 - 2.2.0: Rank labels follow the OWLCMS 69.1 participation statuses. Every disqualification, including the 20 kg rule (`DSQ_20KG`), shows DSQ. A stored `OOC_QUALIFICATION` (a problem known before the competition) shows NC in every column instead of DNQ. The statuses computed from the results are now `DNF_NO_TOTAL` (DNF) and `DNF_INSUFFICIENT_TOTAL` (DNQ, total columns only), and a status label replaces the rank as in OWLCMS.
