@@ -114,7 +114,10 @@ export function resolveReviewLabelKey(decisionState, deliberationType) {
 	if (isChallenge) return 'PublicMsg.CHALLENGE';
 	// JURY.Summon (OWLCMS 69.1.1): the jury break started by summoning the referees; no vote is called during it
 	if (decisionState?.summonBreak === true) return 'PublicMsg.JuryRefereeDiscussion';
-	if (decisionState?.panelReview === true) return 'PublicMsg.AdjudicationPanelReview';
+	// as FieldOfPlay.isPanelReviewing(): panelReview is only the automatic one, the Chair can also start the review
+	if (decisionState?.panelReview === true || decisionState?.panelProcedure === true) {
+		return 'PublicMsg.AdjudicationPanelReview';
+	}
 	if (decisionState?.juryReview === true) return 'PublicMsg.JuryReview';
 	return 'PublicMsg.JuryDeliberation';
 }

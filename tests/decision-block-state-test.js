@@ -15,6 +15,14 @@ import {
 
 console.log('✓ Testing scoreboard decision block state...\n');
 
+{
+	const key = (extra, type = 'START_DELIBERATION') => resolveReviewLabelKey({ review: 'deliberation', panelReview: false, ...extra }, type);
+	assert.equal(key({ panelProcedure: true }), 'PublicMsg.AdjudicationPanelReview', 'panel review started by the Jury Chair');
+	assert.equal(key({ panelProcedure: false }), 'PublicMsg.JuryDeliberation');
+	assert.equal(key({ panelProcedure: true, summonBreak: true }), 'PublicMsg.JuryRefereeDiscussion');
+	assert.equal(key({ panelProcedure: true, review: 'challenge' }, 'CHALLENGE'), 'PublicMsg.CHALLENGE');
+}
+
 const athlete7 = { key: 7, startNumber: '12', fullName: 'SMITH, John', ageGroups: 'SR, U23' };
 const athlete8 = { key: 8, startNumber: '14', fullName: 'DOE, Jane', ageGroups: 'SR' };
 const resolveAthlete = (key, fallbackName) => {

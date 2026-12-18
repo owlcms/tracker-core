@@ -565,7 +565,7 @@ In **every `decision` and every `update` message**. The decision cells as the OW
 | `refs` | 3 referee cells: `empty`, `voted` (voted, value hidden), `white`, `red` |
 | `jury` | one cell per juror (`[]` with no jury), same vocabulary. Hidden until every juror has voted, then all revealed |
 | `review` | `none`, `deliberation` or `challenge` |
-| `panelReview` | the review is the automatic seven-person Adjudication Panel Review |
+| `panelReview` | the review is the automatic seven-person Adjudication Panel Review; a review started by the Jury Chair under that procedure has `panelReview: false` and `panelProcedure: true`, and is also shown as a Panel Review |
 | `reviewVoteOpen` | the Jury Chair has called for votes and the vote is in progress |
 | `reviewStartMillis` | during a review only: epoch ms when the deliberation or challenge started |
 | `originalRefereeDecisions` | during a review only: the referees' lights on the lift under review (`true` / `false` / `null`) |

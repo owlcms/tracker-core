@@ -121,12 +121,17 @@ function majority(referees) {
  * The call that led to the review: the referees' decision and the jury votes recorded on the lift (liftVotes,
  * OWLCMS 69.1), or the referees' decision sent with the review when the lift has no record yet.
  */
-function initialCall(athlete, liftIndex, originalReferees, showJury) {
+function initialCall(athlete, liftIndex, originalReferees, showJury, initialJury) {
 	const lift = athlete?.liftVotes?.[String(liftIndex + 1)] || null;
 	const recorded = voteCells(lift?.initial?.referees);
+	const recordedJury = voteCells(lift?.initial?.jury);
+	// the votes are recorded in the database, which OWLCMS does not send after each lift
+	const trackedJury = initialJury && String(initialJury.athleteKey) === String(athlete?.athleteKey ?? athlete?.key)
+		? initialJury.jury
+		: [];
 	return {
 		referees: refereeLights(recorded.length ? recorded : voteCells(originalReferees)),
-		jury: showJury ? voteCells(lift?.initial?.jury) : []
+		jury: showJury ? [...(recordedJury.length ? recordedJury : trackedJury)] : []
 	};
 }
 
@@ -153,7 +158,7 @@ function reviewUnderWay(fopUpdate, athletes, showJury, breakType) {
 		: { referees: [], jury: [] };
 	if (!voting && !hasLights(shown.jury)) shown.jury = [];
 
-	const initial = initialCall(athlete, liftIndex, ds?.originalRefereeDecisions, showJury);
+	const initial = initialCall(athlete, liftIndex, ds?.originalRefereeDecisions, showJury, fopUpdate.initialJury);
 	if (!voting && !initial.jury.length) initial.jury = shown.jury;
 	const revote = voting && !hidden
 		? {
@@ -224,7 +229,7 @@ function verdictShown(fopUpdate, athletes, showJury, now, verdictMillis, fopStat
 	if (liftIndex < 0) liftIndex = lastJudgedLift(athlete);
 	const lift = athlete.liftVotes?.[String(liftIndex + 1)] || null;
 
-	const initial = initialCall(athlete, liftIndex, adjudication.originalRefereeDecisions, showJury);
+	const initial = initialCall(athlete, liftIndex, adjudication.originalRefereeDecisions, showJury, fopUpdate.initialJury);
 	const revote = completedVote(lift, adjudication, showJury);
 	// the lights left on: none when the Jury Chair decided against the vote, else the vote, else the original call
 	const againstVote = adjudication.againstVote === true;
@@ -301,6 +306,82 @@ export function trackDecisionLift(mergedState, existingState, messageType) {
 		liftIndex: liftIndexOf(existingState.liftTypeKey, existingState.attemptNumber),
 		weight: String(existingState.weight ?? '')
 	};
+}
+
+/**
+ * Remember the last decision (lastDecision) until the next clock start. OWLCMS clears the referee lights after a few
+ * seconds, but people following the broadcast are still waiting for the jury: the jury votes that arrive later are
+ * added to it. A review, another break, or a new session ends it; the end of the snatches or of the session does not.
+ * Called by the hub for every message, after trackDecisionLift.
+ */
+export function trackLastDecision(mergedState, normalizedParams, existingState, messageType) {
+	const ds = mergedState.decisionState;
+	const inBreak = upper(mergedState.fopState) === 'BREAK' && !VERDICT_BREAKS.has(upper(mergedState.breakType));
+	const started = messageType === 'timer' && normalizedParams?.athleteTimerEventType === 'StartTime';
+	const newSession = existingState && mergedState.sessionName !== existingState.sessionName;
+	const reviewed = ds?.review && ds.review !== 'none';
+	const previous = existingState?.lastDecision;
+	delete mergedState.lastDecision;
+	if (!ds || inBreak || started || newSession || reviewed) return;
+
+	const lift = mergedState.decisionLift;
+	if (lift?.liftIndex >= 0 && ds.visible === true && ds.down !== true && hasLights(ds.refs)) {
+		mergedState.lastDecision = {
+			...lift,
+			referees: refereeLights(stateCells(ds.refs), ds.singleRef === true),
+			jury: stateCells(ds.jury)
+		};
+	} else if (previous && (!lift || (lift.athleteKey === previous.athleteKey && lift.liftIndex === previous.liftIndex))) {
+		// OWLCMS clears the lights before it leaves DECISION_VISIBLE: only another lift ends the previous decision.
+		// The jury lights are emptied with the referee lights; the next vote sends them all again
+		mergedState.lastDecision = hasLights(ds.jury) ? { ...previous, jury: stateCells(ds.jury) } : previous;
+	}
+}
+
+/**
+ * Remember the jury votes on the lift (initialJury): the cells of decisionState are reused for the review vote. They
+ * are kept until the next clock start or down signal, and no longer change once a review vote was opened.
+ * Called by the hub for every message.
+ */
+export function trackInitialJury(mergedState, normalizedParams, existingState, messageType) {
+	const ds = mergedState.decisionState;
+	const previous = existingState?.initialJury;
+	delete mergedState.initialJury;
+	const started = messageType === 'timer' && normalizedParams?.athleteTimerEventType === 'StartTime';
+	const newSession = existingState && mergedState.sessionName !== existingState.sessionName;
+	if (!ds || started || newSession || ds.down === true) return;
+
+	const kept = previous && String(previous.athleteKey) === String(ds.athleteKey) ? previous : null;
+	if (ds.reviewVoteOpen === true || ds.reviewVoteCalled === true) {
+		mergedState.initialJury = { athleteKey: ds.athleteKey, jury: kept?.jury || [], closed: true };
+	} else if (!kept?.closed && hasLights(ds.jury) && isJuryComplete(ds.jury)) {
+		mergedState.initialJury = { athleteKey: ds.athleteKey, jury: stateCells(ds.jury), closed: false };
+	} else if (previous) {
+		mergedState.initialJury = previous;
+	}
+}
+
+/**
+ * Remember the value at which the clock was stopped for the last lift (stoppedClockMillis), until the next clock start:
+ * OWLCMS sets the clock of the next athlete while the decision or the review of the lift is still shown.
+ * Called by the hub for every message, once the timer fields are final.
+ */
+export function trackStoppedClock(mergedState, normalizedParams, existingState, messageType) {
+	const event = messageType === 'timer' ? normalizedParams?.athleteTimerEventType : null;
+	const newSession = existingState && mergedState.sessionName !== existingState.sessionName;
+	const previous = existingState?.stoppedClockMillis;
+	delete mergedState.stoppedClockMillis;
+	if (event === 'StartTime' || newSession) return;
+	// a stop sent when no clock was running is about the next athlete
+	const stopped = event === 'StopTime'
+		&& (existingState?.athleteTimerEventType === 'StartTime' || upper(mergedState.fopState) === 'TIME_STOPPED');
+	const millis = stopped ? Number.parseInt(mergedState.athleteMillisRemaining, 10) : previous;
+	if (Number.isFinite(millis)) mergedState.stoppedClockMillis = millis;
+}
+
+/** @returns {boolean} true when no jury vote is missing on a decision; always without a jury */
+export function isJuryComplete(juryCells) {
+	return !(juryCells || []).some((cell) => cell !== 'white' && cell !== 'red');
 }
 
 /** @returns {{athlete: Object, liftIndex: number, weight: string}|null} the lift whose decision is shown */

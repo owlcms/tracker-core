@@ -8,6 +8,7 @@ import {
 	buildJuryReview,
 	findDecisionLift,
 	formatJuryReview,
+	isJuryComplete,
 	lastJudgedLift
 } from '../src/utils/jury-review.js';
 
@@ -156,6 +157,51 @@ assert.equal(lastJudgedLift({ sattempts: [], cattempts: [] }), -1);
 	send('decision', { decisionEventType: 'RESET', mode: 'CURRENT_ATHLETE', fopState: 'CURRENT_ATHLETE_DISPLAYED' });
 	assert.equal(hub.getFopUpdate({ fopName: 'A' }).decisionLift, undefined);
 	console.log('  ✓ lifter kept while the decision is shown');
+}
+
+// the last decision stays until the next clock start, and gets the jury votes that arrive after OWLCMS cleared the lights
+{
+	const EMPTY = ['empty', 'empty', 'empty'];
+	const JURY = ['empty', 'empty', 'empty'];
+	let sequence = 0;
+	const ds = (extra) => ({ sequence: ++sequence, athleteKey: 7, visible: false, down: false, singleRef: false, refs: EMPTY, jury: JURY, review: 'none', ...extra });
+	const decided = () => {
+		const hub = new CompetitionHub();
+		hub.isReady = () => true;
+		const send = (type, params) => hub.handleOwlcmsMessage({ fop: 'A', mode: 'CURRENT_ATHLETE', sessionName: 'F1', ...params }, type);
+		const last = () => hub.getFopUpdate({ fopName: 'A' }).lastDecision;
+		const sessionAthletes = ['7', '8'].map((key) => ({ ...athlete(), key, athleteKey: key }));
+		const current = { sessionAthletes, startOrderKeys: ['7', '8'], liftTypeKey: 'Snatch', uiEvent: 'LiftingOrderUpdated' };
+		send('update', { ...current, fopState: 'TIME_STOPPED', currentAthleteKey: '7', attemptNumber: '2', weight: '83', decisionState: ds() });
+		send('decision', { decisionEventType: 'DOWN_SIGNAL', fopState: 'DOWN_SIGNAL_VISIBLE', decisionState: ds({ visible: true, down: true }) });
+		assert.equal(last(), undefined);
+		send('decision', { decisionEventType: 'FULL_DECISION', fopState: 'DECISION_VISIBLE', decisionsVisible: 'true', decisionState: ds({ visible: true, refs: ['white', 'red', 'white'], jury: ['voted', 'empty', 'empty'] }) });
+		send('update', { ...current, fopState: 'DECISION_VISIBLE', currentAthleteKey: '8', attemptNumber: '1', weight: '84', decisionState: ds({ visible: true, refs: ['white', 'red', 'white'], jury: ['voted', 'empty', 'empty'] }) });
+		// the reset is sent before the platform leaves DECISION_VISIBLE
+		send('decision', { decisionEventType: 'RESET', fopState: 'DECISION_VISIBLE', decisionState: ds() });
+		send('update', { ...current, fopState: 'CURRENT_ATHLETE_DISPLAYED', currentAthleteKey: '8', attemptNumber: '1', weight: '84', decisionState: ds() });
+		return { send, last };
+	};
+
+	const { send, last } = decided();
+	assert.deepEqual(last(), { athleteKey: '7', liftIndex: 1, weight: '83', referees: ['white', 'red', 'white'], jury: ['voted', 'empty', 'empty'] });
+	assert.equal(isJuryComplete(last().jury), false);
+	send('decision', { decisionEventType: 'JURY_UPDATE', fopState: 'CURRENT_ATHLETE_DISPLAYED', decisionState: ds({ jury: ['white', 'white', 'red'] }) });
+	assert.deepEqual([last().jury, last().referees], [['white', 'white', 'red'], ['white', 'red', 'white']]);
+	assert.equal(isJuryComplete(last().jury), true);
+	assert.equal(isJuryComplete([]), true);
+	send('timer', { athleteTimerEventType: 'StartTime', fopState: 'TIME_RUNNING', athleteMillisRemaining: '60000' });
+	assert.equal(last(), undefined);
+
+	const toBreak = (breakType, extra = {}) => {
+		const run = decided();
+		run.send('update', { uiEvent: 'BreakStarted', fopState: 'BREAK', breakType, mode: 'INTERRUPTION', decisionState: ds(extra) });
+		return run.last();
+	};
+	assert.equal(toBreak('JURY', { review: 'deliberation' }), undefined);
+	assert.equal(toBreak('TECHNICAL'), undefined);
+	assert.equal(toBreak('FIRST_CJ').liftIndex, 1);
+	console.log('  ✓ last decision kept for the jury votes');
 }
 
 console.log('\n✅ Jury review tests passed');
