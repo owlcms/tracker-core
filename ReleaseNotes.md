@@ -1,5 +1,11 @@
 Release Notes
 
+## Version 2.3
+- 2.3.0: New `buildJuryReview` and `formatJuryReview` utilities give video displays the jury review under way (athlete, lift, original decisions, review votes, label), then the verdict and its reason.
+- 2.3.0: The hub keeps the lift being decided, the last decision, the original jury votes and the value at which the athlete timer was stopped (`decisionLift`, `lastDecision`, `initialJury`, `stoppedClockMillis`), so displays can stay on a lift after OWLCMS has moved on to the next athlete.
+- 2.3.0: The V2 parser keeps the votes recorded for each lift (`liftVotes`) and the referee decisions exported by OWLCMS 69.2.
+- 2.3.0: Fix: A review started by the Jury Chair with the seven-person panel is labeled Adjudication Panel Review instead of Jury Deliberation.
+
 ## Version 2.2
 - 2.2.2: The jury break started by summoning the referees is labeled as a referee discussion (`PublicMsg.JuryRefereeDiscussion`) on decision displays.
 - 2.2.1: Files in a flags, pictures, logos or GAMX archive whose name points outside the target folder (for example `../`) are skipped with a warning instead of being written elsewhere on disk.
