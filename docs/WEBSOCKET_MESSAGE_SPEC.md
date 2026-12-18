@@ -821,6 +821,43 @@ they are. An absent value means `true`.
 - `categoryScoreRank` is the medal rank in the participation's category: the Total rank when the category awards medals on the Total, the score rank when it awards medals on a score. `categoryScore` is the value ranked (the Total or the score).
 - `categoryScoreKgTop` and `categoryScoreKgDelta` (OWLCMS 69.1 and later) are the kilograms needed to reach the category leader and to move up one rank; `0` for rank 1 and for categories that award medals on the Total. They are the values shown as `medalKgTop` and `medalKgUp` in `displayInfo`, but the database is only sent on connect, on request and after edits, so the `update` messages carry the current values during lifting.
 
+##### Lift Votes (`liftVotes`)
+
+OWLCMS 69.1 and later. The votes and jury decision on each lift, keyed by lift number: `"1"` to `"3"` snatch, `"4"` to
+`"6"` clean and jerk. Absent or `null` when nothing was recorded. It is part of the athlete object in the database and in
+`sessionAthletes[].athlete`.
+
+```json
+{
+  "1": {
+    "initial":  { "referees": [false, false, true], "jury": [false, false, true, false] },
+    "review":   { "type": "challenge", "size": 7, "round": 2,
+                  "referees": [false, false, true], "jury": [false, true, false, false] },
+    "decision": { "good": false, "reason": 2, "source": "VOTE" }
+  }
+}
+```
+
+In a list of votes, `true` is a white light, `false` a red light and `null` a person who did not vote.
+
+| Property | Values | Absent when |
+|----------|--------|-------------|
+| `initial.referees` | list of votes | the decision was entered by the announcer or a single referee |
+| `initial.jury` | list of votes, one per juror | not all jurors voted before the clock was started or a review vote opened |
+| `review` | the last completed vote only | the lift had no review |
+| `review.type` | `"challenge"`, `"deliberation"` | |
+| `review.size` | number of review voters: `7` for the adjudication panel, otherwise the jury size. `0` to `7` | |
+| `review.round` | number of votes completed on the lift | no vote was completed |
+| `review.referees`, `review.jury` | lists of votes | the group did not vote, or the decision did not follow a completed vote |
+| `decision.good` | `true`, `false` | |
+| `decision.reason` | `0` referee decision stands as called, `1` to `17` technical rule (`Jury.incorrect.N`) | no reason was given |
+| `decision.source` | `"VOTE"`, `"CHAIR"`, `"ANNOUNCER"` | |
+
+`decision` is present only when a jury decision was made. Consumers show the lists that are present rather than inferring
+them from `review.size`, and ignore unknown properties and values.
+
+The older `snatch1Decisions` … `cleanJerk3Decisions` lists of initial referee votes are still sent.
+
 ##### Database vs. Update Athlete Data
 
 | Field | DATABASE (`athletes[]`) | UPDATE (`sessionAthletes[].displayInfo`) |

@@ -322,6 +322,7 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     snatch1ActualLift: athlete.snatch1ActualLift,
     snatch1AutomaticProgression: athlete.snatch1AutomaticProgression,
     snatch1LiftTime: athlete.snatch1LiftTime,
+    snatch1Decisions: athlete.snatch1Decisions ?? null,
     
     snatch2Declaration: athlete.snatch2Declaration,
     snatch2Change1: athlete.snatch2Change1,
@@ -329,6 +330,7 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     snatch2ActualLift: athlete.snatch2ActualLift,
     snatch2AutomaticProgression: athlete.snatch2AutomaticProgression,
     snatch2LiftTime: athlete.snatch2LiftTime,
+    snatch2Decisions: athlete.snatch2Decisions ?? null,
     
     snatch3Declaration: athlete.snatch3Declaration,
     snatch3Change1: athlete.snatch3Change1,
@@ -336,6 +338,7 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     snatch3ActualLift: athlete.snatch3ActualLift,
     snatch3AutomaticProgression: athlete.snatch3AutomaticProgression,
     snatch3LiftTime: athlete.snatch3LiftTime,
+    snatch3Decisions: athlete.snatch3Decisions ?? null,
     
     // Clean & Jerk attempts - raw V2 fields (numeric values, null for empty)
     cleanJerk1Declaration: athlete.cleanJerk1Declaration,
@@ -344,6 +347,7 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     cleanJerk1ActualLift: athlete.cleanJerk1ActualLift,
     cleanJerk1AutomaticProgression: athlete.cleanJerk1AutomaticProgression,
     cleanJerk1LiftTime: athlete.cleanJerk1LiftTime,
+    cleanJerk1Decisions: athlete.cleanJerk1Decisions ?? null,
     
     cleanJerk2Declaration: athlete.cleanJerk2Declaration,
     cleanJerk2Change1: athlete.cleanJerk2Change1,
@@ -351,6 +355,7 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     cleanJerk2ActualLift: athlete.cleanJerk2ActualLift,
     cleanJerk2AutomaticProgression: athlete.cleanJerk2AutomaticProgression,
     cleanJerk2LiftTime: athlete.cleanJerk2LiftTime,
+    cleanJerk2Decisions: athlete.cleanJerk2Decisions ?? null,
     
     cleanJerk3Declaration: athlete.cleanJerk3Declaration,
     cleanJerk3Change1: athlete.cleanJerk3Change1,
@@ -358,6 +363,10 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     cleanJerk3ActualLift: athlete.cleanJerk3ActualLift,
     cleanJerk3AutomaticProgression: athlete.cleanJerk3AutomaticProgression,
     cleanJerk3LiftTime: athlete.cleanJerk3LiftTime,
+    cleanJerk3Decisions: athlete.cleanJerk3Decisions ?? null,
+    
+    // Votes and jury decision per lift (OWLCMS 69.1 and later), keyed "1" to "6"
+    liftVotes: athlete.liftVotes ?? null,
     
     // Results - raw V2 fields (numeric values computed by OWLCMS)
     bestSnatch: athlete.bestSnatch,

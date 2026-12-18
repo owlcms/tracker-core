@@ -57,6 +57,19 @@ const partial = parse({
 assert.equal(partial.athletes[0].yearOfBirth, '2007');
 assert.equal(partial.athletes[1].yearOfBirth, null);
 
+// Per-lift votes are kept as sent
+const liftVotes = { 1: { initial: { referees: [true, null, false] }, decision: { good: true, source: 'VOTE' } } };
+const voted = parse({
+  athletes: [
+    { key: 1, firstName: 'A', lastName: 'B', liftVotes, snatch1Decisions: [true, null, false] },
+    { key: 2, firstName: 'C', lastName: 'D' }
+  ]
+});
+assert.deepEqual(voted.athletes[0].liftVotes, liftVotes);
+assert.deepEqual(voted.athletes[0].snatch1Decisions, [true, null, false]);
+assert.equal(voted.athletes[1].liftVotes, null);
+assert.equal(voted.athletes[1].cleanJerk3Decisions, null);
+
 // ISO helpers
 assert.equal(isoYear('1995-03-15'), '1995');
 assert.equal(isoYear('1995'), '1995');
