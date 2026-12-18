@@ -36,6 +36,24 @@ export {
 	refLightsFromDecisionPayload
 } from './decision-block-state.js';
 
+// Jury review and verdict for video displays (OWLCMS 69 LowerThirdReview)
+export {
+	JURY_VERDICT_MILLIS,
+	JURY_REVIEW_LABEL_KEYS,
+	buildJuryReview,
+	buildJuryReviewLabels,
+	formatJuryReview,
+	formatJuryRule,
+	formatLiftLabel,
+	findSessionAthlete,
+	isLiftAttempted,
+	trackDecisionLift,
+	findDecisionLift,
+	attemptsOf,
+	lastJudgedLift,
+	voteCells
+} from './jury-review.js';
+
 // Attempt bar visibility
 export { computeAttemptBarVisibility, hasCurrentAthlete, logAttemptBarDebug } from './attempt-bar-visibility.js';
 

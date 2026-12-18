@@ -22,6 +22,7 @@ import {
   updateDecisionBlockState,
   snapshotDecisionBlock
 } from './utils/decision-block-state.js';
+import { trackDecisionLift } from './utils/jury-review.js';
 
 // Pending-resource retry tuning. The loop polls frequently (POLL) but each
 // resource is only re-requested once its own backoff window has elapsed. Real
@@ -787,6 +788,7 @@ export class CompetitionHub extends EventEmitter {
       }
 
       mergeDecisionStateAndAdjudication(mergedState, normalizedParams, existingState, now);
+      trackDecisionLift(mergedState, existingState, messageType);
       preserveAthleteTimerUnlessExplicit(mergedState, normalizedParams, existingState, messageType);
       clearStaleDecisionForExplicitAthleteTimer(mergedState, normalizedParams, messageType);
       clearStaleDecisionForCurrentAthleteUpdate(mergedState, normalizedParams, messageType);
