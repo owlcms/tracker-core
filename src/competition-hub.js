@@ -2714,14 +2714,11 @@ export class CompetitionHub extends EventEmitter {
       }
 
       // Handle V2 enriched format: { athlete: {...}, displayInfo: {...} }
-      // Extract the actual athlete data and merge displayInfo
+      // The database keeps the raw values of athlete. displayInfo is text formatted by OWLCMS in its own language
+      // ("47,85", "-"): it only adds the fields that athlete does not have.
       let athleteData = sessionAthlete;
       if (sessionAthlete.athlete && typeof sessionAthlete.athlete === 'object') {
-        // Unwrap V2 format
-        athleteData = { ...sessionAthlete.athlete };
-        if (sessionAthlete.displayInfo && typeof sessionAthlete.displayInfo === 'object') {
-          Object.assign(athleteData, sessionAthlete.displayInfo);
-        }
+        athleteData = { ...(sessionAthlete.displayInfo || {}), ...sessionAthlete.athlete };
       }
 
       const normalizedKey = this._normalizeAthleteKey(athleteData.key);
