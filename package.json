@@ -16,7 +16,7 @@
   "scripts": {
     "build": "echo 'No build step required for @owlcms/tracker-core (ESM source package)'",
     "release": "node scripts/release.js",
-    "test": "npm run test:core-smoke && npm run test:championship-storage && npm run test:participation-order && npm run test:v2-date-normalization && npm run test:records-display && npm run test:database-refresh-request && npm run test:resource-refresh && npm run test:inbound-format && npm run test:jury-decision-state && npm run test:decision-block-state && npm run test:jury-review && npm run test:protocol-recording && npm run test:startup-latch && npm run test:protocol-version && npm run test:database-checksum-metadata && npm run test:server-info && npm run test:broadcast-debounce && npm run test:break-resync && npm run test:athlete-timer-lifecycle && npm run test:record-status-persistence && npm run test:v2-signature && npm run test:gamx-body-mass && npm run test:rank-display && npm run test:medal-policy && npm run test:zip-entry-path",
+    "test": "npm run test:core-smoke && npm run test:championship-storage && npm run test:participation-order && npm run test:v2-date-normalization && npm run test:records-display && npm run test:database-refresh-request && npm run test:resource-refresh && npm run test:inbound-format && npm run test:jury-decision-state && npm run test:decision-block-state && npm run test:jury-review && npm run test:protocol-recording && npm run test:startup-latch && npm run test:protocol-version && npm run test:database-checksum-metadata && npm run test:server-info && npm run test:broadcast-debounce && npm run test:break-resync && npm run test:athlete-timer-lifecycle && npm run test:record-status-persistence && npm run test:v2-signature && npm run test:gamx-body-mass && npm run test:rank-display && npm run test:medal-policy && npm run test:zip-entry-path && npm run test:session-athlete-merge",
     "test:core-smoke": "node tests/smoke-test.js",
     "test:championship-storage": "node tests/championship-storage-test.js",
     "test:participation-order": "node tests/participation-order-test.js",
@@ -41,7 +41,8 @@
     "test:gamx-body-mass": "node tests/gamx-body-mass-test.js",
     "test:rank-display": "node tests/rank-display-test.js",
     "test:medal-policy": "node tests/medal-policy-test.js",
-    "test:zip-entry-path": "node tests/zip-entry-path-test.js"
+    "test:zip-entry-path": "node tests/zip-entry-path-test.js",
+    "test:session-athlete-merge": "node tests/session-athlete-merge-test.js"
   },
   "keywords": [
     "owlcms",

@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+
+import assert from 'node:assert/strict';
+
+import { CompetitionHub } from '../src/competition-hub.js';
+
+// a live update carries the raw values of an athlete, and the text that OWLCMS formats for the scoreboards
+const hub = new CompetitionHub();
+hub.handleFullCompetitionData({
+  formatVersion: '2.0',
+  competition: { name: 'Test', competitionDate: '2026-08-26' },
+  athletes: [{ key: 1, firstName: 'Ann', lastName: 'Doe', gender: 'F', bodyWeight: 47.85, startNumber: 1, lotNumber: 11, total: 0 }]
+});
+const stored = () => hub.getDatabaseState().athletes.find((athlete) => athlete.lastName === 'Doe');
+assert.equal(stored().bodyWeight, 47.85);
+
+hub.handleOwlcmsMessage({
+  fopName: 'A',
+  sessionAthletes: [{
+    athlete: { key: 1, firstName: 'Ann', lastName: 'Doe', gender: 'F', bodyWeight: 47.9, startNumber: 1, lotNumber: 11, bestSnatch: 66, total: 0 },
+    displayInfo: { bodyWeight: '47,90', startNumber: '1', lotNumber: '11', bestSnatch: '66', total: '-', category: 'SR F 49', snatchRank: '1' }
+  }]
+}, 'update');
+
+// the raw values are updated and stay raw
+assert.equal(stored().bodyWeight, 47.9);
+assert.equal(stored().bestSnatch, 66);
+assert.equal(stored().total, 0);
+assert.equal(stored().startNumber, 1);
+assert.equal(stored().lotNumber, 11);
+
+// what only the display part has is added
+assert.equal(stored().category, 'SR F 49');
+assert.equal(stored().snatchRank, '1');
+assert.equal(hub.getDatabaseState().athletes.length, 1);
+
+// the update itself is unchanged, for the scoreboards
+assert.equal(hub.fopUpdates.A.sessionAthletes[0].displayInfo.bodyWeight, '47,90');
+
+console.log('✅ session athlete merge test passed');
+process.exit(0);
