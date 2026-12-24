@@ -92,11 +92,12 @@ function roundToTenthLikeR(x) {
 /**
  * Get the base path for GAMX JSON files.
  * The tables are delivered lazily by OWLCMS (gamx_zip) and extracted to
- * <cwd>/local/gamx by the hub's binary handler. This is the sole source; no
+ * <localFilesDir>/gamx by the hub's binary handler. This is the sole source; no
  * param tables are bundled with the package, so an offline build has no GAMX data.
  */
 function getGamxBasePath() {
-    return path.join(process.cwd(), 'local', 'gamx');
+    const base = globalThis.__competitionHub?.getLocalFilesDir?.() || path.join(process.cwd(), 'local');
+    return path.join(base, 'gamx');
 }
 
 /**
