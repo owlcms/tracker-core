@@ -1,6 +1,11 @@
 Release Notes
 
+## Version 2.4
+- 2.4.0: The GAMX tables are read from the folder given for the files received from OWLCMS (`localFilesDir`), where they are written. They were always read from `local`, so GAMX scores were missing with another folder. Without that setting, `local` is still used.
+- 2.4.0: Fix: When the HTTP server is replaced in the same process, as the Vite development server does when it restarts, OWLCMS can connect again.
+
 ## Version 2.3
+- 2.3.1: Fix: Live updates keep the raw athlete values in the database (for example `47.85`). They were replaced by the text OWLCMS formats for the scoreboards (`47,85`, `-`), which cannot be used in calculations. Values that exist only as display text are still added.
 - 2.3.0: New `buildJuryReview` and `formatJuryReview` utilities give video displays the jury review under way (athlete, lift, original decisions, review votes, label), then the verdict and its reason.
 - 2.3.0: The hub keeps the lift being decided, the last decision, the original jury votes and the value at which the athlete timer was stopped (`decisionLift`, `lastDecision`, `initialJury`, `stoppedClockMillis`), so displays can stay on a lift after OWLCMS has moved on to the next athlete.
 - 2.3.0: The V2 parser keeps the votes recorded for each lift (`liftVotes`) and the referee decisions exported by OWLCMS 69.2.
