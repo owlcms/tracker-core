@@ -372,8 +372,10 @@ export async function createWebSocketServer(options = {}) {
  */
 function initWebSocketServer(httpServer, wsPath = '/ws', callbacks = {}) {
 	if (wss) {
-		logger.warn('[WebSocket] Server already initialized, reusing existing instance');
-		return { close: () => wss?.close() };
+		// Vite restarts its development server in the same process: the new HTTP server must accept OWLCMS as well
+		logger.info('[WebSocket] Server already initialized, listening on the new HTTP server');
+		listenForUpgrades(httpServer, wsPath);
+		return { close: closeWebSocketServer };
 	}
 	
 	wss = new WebSocketServer({
@@ -745,7 +747,26 @@ function initWebSocketServer(httpServer, wsPath = '/ws', callbacks = {}) {
 		});
 	});
 	
-	// Handle upgrade requests
+	listenForUpgrades(httpServer, wsPath);
+
+	logger.info(`[WebSocket] Server initialized on ${wsPath} endpoint`);
+	
+	return { close: closeWebSocketServer };
+}
+
+function closeWebSocketServer() {
+	if (wss) {
+		wss.close();
+		wss = null;
+		activeConnection = null;
+		logger.info('[WebSocket] Server closed');
+	}
+}
+
+/**
+ * Accept the connection of OWLCMS on an HTTP server
+ */
+function listenForUpgrades(httpServer, wsPath) {
 	httpServer.on('upgrade', (request, socket, head) => {
 		const { pathname } = new URL(request.url, `http://${request.headers.host}`);
 		
@@ -770,19 +791,6 @@ function initWebSocketServer(httpServer, wsPath = '/ws', callbacks = {}) {
 			wss.emit('connection', ws, request);
 		});
 	});
-	
-	logger.info(`[WebSocket] Server initialized on ${wsPath} endpoint`);
-	
-	return {
-		close: () => {
-			if (wss) {
-				wss.close();
-				wss = null;
-				activeConnection = null;
-				logger.info('[WebSocket] Server closed');
-			}
-		}
-	};
 }
 
 /**

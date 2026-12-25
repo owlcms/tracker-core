@@ -14,16 +14,15 @@ Tracker Core is a shared Node.js library package installed directly from GitHub.
 
 ## Release Process
 
-### Preparing 2.2.2
+### Preparing a release
 
-- Review the 2.2.2 entries in [ReleaseNotes.md](./ReleaseNotes.md).
+- Add the entries of the new version in [ReleaseNotes.md](./ReleaseNotes.md).
 - Run `npm test` and `node scripts/verify-exports.js`.
-- Commit the release preparation changes before running the release wrapper. The release script only auto-commits `ReleaseNotes.md` when it is the sole modified file.
-- From `master`, run `./release.sh 2.2.2` (or `./release.sh` to use its `2.2.2` default).
+- Commit the changes before running the release wrapper. The release script only auto-commits `ReleaseNotes.md` when it is the sole modified file.
+- From `master`, run `./release.sh <version>`. The script sets the version in `package.json` and `package-lock.json` if needed, commits, tags, and pushes.
 
-Preparation leaves `package.json` and `package-lock.json` at the last released
-version, 2.2.1. The release script bumps both to 2.2.2, commits, tags, and
-pushes; do not run it until publishing is intended.
+A pre-release number such as `2.4.0-alpha01` goes with a pre-release of tracker. Tracker pins the exact tag, so a
+pre-release is only used by the tracker that asks for it.
 
 ### Automated Release Script
 
