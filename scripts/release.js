@@ -88,12 +88,18 @@ try {
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
   const oldVersion = packageJson.version;
   
-  execSync(`npm version "${newVersion}" --no-git-tag-version`, { cwd: rootDir, stdio: 'inherit' });
+  // The version may have been set while preparing the release
+  execSync(`npm version "${newVersion}" --no-git-tag-version --allow-same-version`, { cwd: rootDir, stdio: 'inherit' });
 
   // 2. Git Commit
   console.log('💾 Committing change...');
   execSync('git add package.json package-lock.json', { cwd: rootDir, stdio: 'inherit' });
-  execSync(`git commit -m "chore: release ${newVersion}"`, { cwd: rootDir, stdio: 'inherit' });
+  const staged = execSync('git diff --cached --name-only', { cwd: rootDir, encoding: 'utf8' }).trim();
+  if (staged) {
+    execSync(`git commit -m "chore: release ${newVersion}"`, { cwd: rootDir, stdio: 'inherit' });
+  } else {
+    console.log(`✓ Already at version ${newVersion}, nothing to commit`);
+  }
 
   // 3. Git Tag (only if tag doesn't exist)
   const tags = execSync('git tag -l', { cwd: rootDir, encoding: 'utf8' });
