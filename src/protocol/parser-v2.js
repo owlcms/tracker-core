@@ -290,6 +290,10 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     lotNumber: athlete.lotNumber,
     firstName: athlete.firstName,
     lastName: athlete.lastName,
+    // Shown on the displays instead of the registration names, when present (OWLCMS 70 and later).
+    // The speaker notes are left out on purpose: they are for the speaker, not for the public.
+    preferredFirstName: athlete.preferredFirstName ?? null,
+    preferredLastName: athlete.preferredLastName ?? null,
     
     // Category - raw V2 field (string code)
     categoryCode: athlete.categoryCode,
@@ -403,7 +407,7 @@ function normalizeV2Athlete(athlete, teamMap, categoryMap) {
     id: athleteKey,
     key: athleteKey, // Alias for consistency - both 'id' and 'key' contain the same value
     
-    // Derived: Full name from firstName + lastName
+    // Derived: Full name from firstName + lastName (registration names, for the results)
     fullName: `${athlete.firstName || ''} ${athlete.lastName || ''}`.trim(),
     
     // Derived: Team name resolved from numeric ID

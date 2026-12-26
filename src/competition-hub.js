@@ -1800,15 +1800,20 @@ export class CompetitionHub extends EventEmitter {
     const normalizedKey = this._normalizeAthleteKey(athleteKey);
     const sessionAthletes = Array.isArray(mergedState.startOrderAthletes) ? mergedState.startOrderAthletes : [];
     let matched = null;
+    let displayName = '';
     if (normalizedKey) {
-      matched = sessionAthletes.find((a) => a && !a.isSpacer && this._normalizeAthleteKey(a.key ?? a.athleteKey) === normalizedKey)
-        || this.databaseAthleteIndex?.get(normalizedKey)
-        || null;
+      matched = sessionAthletes.find((a) => a && !a.isSpacer && this._normalizeAthleteKey(a.key ?? a.athleteKey) === normalizedKey) || null;
+      // OWLCMS sends the name to display with the session athletes; the database has the registration name
+      displayName = matched?.fullName;
+      if (!matched) {
+        matched = this.databaseAthleteIndex?.get(normalizedKey) || null;
+        displayName = this._composePreferredName(matched) || matched?.fullName;
+      }
     }
     const currentKey = this._normalizeAthleteKey(mergedState.currentAthleteKey);
     const isCurrent = Boolean(normalizedKey && currentKey && normalizedKey === currentKey);
     const startNumber = matched?.startNumber ?? (isCurrent || !normalizedKey ? mergedState.startNumber : '') ?? '';
-    const fullName = matched?.fullName || fallbackName || (isCurrent ? mergedState.fullName : '') || '';
+    const fullName = displayName || fallbackName || (isCurrent ? mergedState.fullName : '') || '';
     const ageGroups = this._resolveAthleteAgeGroups(normalizedKey, mergedState);
     if (!fullName && !startNumber && !normalizedKey) {
       return null;
@@ -2488,6 +2493,8 @@ export class CompetitionHub extends EventEmitter {
         // Already flat or legacy format
         flat = { ...entry };
       }
+      // for the speaker only, never for the displays
+      delete flat.speakerNotes;
 
       // Fallback: Compute fullName if OWLCMS didn't provide it
       if (!flat.fullName && (flat.firstName || flat.lastName)) {
@@ -2719,6 +2726,12 @@ export class CompetitionHub extends EventEmitter {
       let athleteData = sessionAthlete;
       if (sessionAthlete.athlete && typeof sessionAthlete.athlete === 'object') {
         athleteData = { ...(sessionAthlete.displayInfo || {}), ...sessionAthlete.athlete };
+        // for the speaker only, never for the displays
+        delete athleteData.speakerNotes;
+        if (athleteData.preferredFirstName || athleteData.preferredLastName) {
+          // displayInfo has the preferred name; the database keeps the registration name, for the results
+          athleteData.fullName = `${athleteData.firstName || ''} ${athleteData.lastName || ''}`.trim();
+        }
       }
 
       const normalizedKey = this._normalizeAthleteKey(athleteData.key);
@@ -2954,6 +2967,19 @@ export class CompetitionHub extends EventEmitter {
 
     const neighbor = athleteEntries[currentIndex + offset];
     return neighbor?.athleteKey ?? neighbor?.key ?? null;
+  }
+
+  /**
+   * The name to display for a database athlete that has a preferred name, empty if there is none.
+   * A part that has no preferred value is taken from the registration.
+   */
+  _composePreferredName(athlete) {
+    if (!athlete?.preferredFirstName && !athlete?.preferredLastName) {
+      return '';
+    }
+    const last = (athlete.preferredLastName || athlete.lastName || '').toUpperCase();
+    const first = athlete.preferredFirstName || athlete.firstName || '';
+    return last && first ? `${last}, ${first}` : last || first;
   }
 
   _composeFullName(athlete, dbAthlete) {
