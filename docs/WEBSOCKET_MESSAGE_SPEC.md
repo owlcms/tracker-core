@@ -124,8 +124,12 @@ Every text frame is a JSON object:
 | `ceremonyType` | Ceremony type, when applicable |
 | `ceremonySession` | Session name for the ceremony |
 | `ceremonyCategory` | Category display name for the ceremony |
-| `ceremonyAgeGroup` | Age group name for the ceremony |
-| `ceremonyChampionship` | Championship name for the ceremony |
+| `ceremonyCategoryCode` | Code of that category, the `code` of the category in the database |
+| `ceremonyAgeGroup` | Age group display name for the ceremony |
+| `ceremonyAgeGroupKey` | Key of that age group, the `key` of the age group in the database |
+| `ceremonyChampionship` | Championship name for the ceremony, the `championshipName` of the age groups in the database |
+
+To select what the ceremony is for, compare the category code, the age group key and the championship name. The display names are translated.
 
 **Current athlete and attempt**
 
