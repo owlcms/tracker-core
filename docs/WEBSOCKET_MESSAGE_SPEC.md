@@ -188,6 +188,7 @@ Athlete keys are integers. Spacer entries are `{"isSpacer": true}`.
 | `records` | [Records table](#records-table) for the current athlete (JSON object). Absent when there is no current athlete or no record to show |
 | `recordKind` | `new` (a record was just set), `attempt` (the requested weight would break a record), or `none` |
 | `recordMessage` | Translated record message when `recordKind` is `new` or `attempt` |
+| `recordList` | The records that were set or are attempted, without the personal bests: a list of `{"recordName": "World", "recordLift": "SNATCH", "ageGrp": "SR", "bwCatString": "63"}`. `recordLift` is `SNATCH`, `CLEANJERK` or `TOTAL`, translated with `Record.<recordLift>`. Empty when `recordKind` is `none`. OWLCMS 70 and later |
 
 **Decision display**
 
@@ -489,6 +490,7 @@ Warning thresholds:
 | `records` | [Records table](#records-table) (JSON object), same as in update messages. Absent when there is nothing to show |
 | `recordKind` | `new`, `attempt`, or `none` |
 | `recordMessage` | Translated record message when `recordKind` is `new` or `attempt` |
+| `recordList` | The records that were set or are attempted, without the personal bests: a list of `{"recordName": "World", "recordLift": "SNATCH", "ageGrp": "SR", "bwCatString": "63"}`. `recordLift` is `SNATCH`, `CLEANJERK` or `TOTAL`, translated with `Record.<recordLift>`. Empty when `recordKind` is `none`. OWLCMS 70 and later |
 | `decisionState` | [Decision state](#decision-state-decisionstate) object |
 
 #### Jury Events

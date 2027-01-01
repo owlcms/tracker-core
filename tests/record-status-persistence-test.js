@@ -57,12 +57,14 @@ hub.handleOwlcmsMessage({
 	fopState: 'CURRENT_ATHLETE',
 	recordKind: 'attempt',
 	recordMessage: 'Record Attempt',
+	recordList: [{ recordName: 'World', recordLift: 'SNATCH', ageGrp: 'SR', bwCatString: '63' }],
 	uiEvent: 'LiftingOrderUpdated'
 }, 'update');
 
 update = hub.fopUpdates.A;
 assert.equal(update.recordKind, 'attempt', 'an update for a challenging athlete should show the attempt status');
 assert.equal(update.recordMessage, 'Record Attempt', 'an update for a challenging athlete should carry the attempt message');
+assert.equal(update.recordList[0].recordName, 'World', 'the records that are attempted should be kept for the displays');
 
 hub.databaseRequested = 0;
 
@@ -72,10 +74,12 @@ hub.handleOwlcmsMessage({
 	fullName: 'Plain Lifter',
 	fopState: 'CURRENT_ATHLETE',
 	recordKind: 'none',
+	recordList: [],
 	uiEvent: 'LiftingOrderUpdated'
 }, 'update');
 
 update = hub.fopUpdates.A;
 assert.equal(update.recordKind, 'none', 'an explicit none from OWLCMS should clear the record status');
+assert.deepEqual(update.recordList, [], 'the records go away with the status');
 
 console.log('✓ Record status is idempotent: attempt shows only for a challenging athlete and never sticks on stale updates\n');
