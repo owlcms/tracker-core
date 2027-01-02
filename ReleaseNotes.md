@@ -1,6 +1,9 @@
 Release Notes
 
 ## Version 2.4
+- 2.4.1: Protocol documentation for the messages of OWLCMS 70. No code change from 2.4.0.
+  - Documented `recordList`, the records that are attempted or broken, in the updates.
+  - Documented the category code and the age group key of the medal ceremony.
 - 2.4.0: Preferred names from OWLCMS 70 (`preferredFirstName`, `preferredLastName`) are kept with the athletes. The displays use them; `firstName`, `lastName` and the database `fullName` remain the registration names. The speaker notes are never passed to the plugins.
 - 2.4.0: The GAMX tables are read from the folder given for the files received from OWLCMS (`localFilesDir`), where they are written. They were always read from `local`, so GAMX scores were missing with another folder. Without that setting, `local` is still used.
 - 2.4.0: Fix: When the HTTP server is replaced in the same process, as the Vite development server does when it restarts, OWLCMS can connect again.
